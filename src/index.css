@@ -1,0 +1,499 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-0: #05070a;
+  --bg-1: #0b1014;
+  --ecto: #7cffb2;
+  --ecto-dim: #4fd68a;
+  --violet: #8b7cff;
+  --violet-dim: #6a5cd6;
+  --crimson: #ff3b5c;
+  --crimson-dim: #d62a47;
+  --bone: #e8e6df;
+  --muted: #8a9a94;
+  --caret: #7cffb2;
+
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-0);
+  color: var(--bone);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: rgba(124, 255, 178, 0.28);
+  color: #f4fff8;
+}
+
+/* ---------- Safe-area + fluid container (preserved) ---------- */
+.app-shell {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 40px);
+}
+
+@media (min-width: 1536px) {
+  .app-container {
+    max-width: 1200px;
+    font-size: 17px;
+  }
+}
+
+/* ---------- Typography ---------- */
+.font-cinzel {
+  font-family: 'Cinzel', 'Inter', serif;
+  letter-spacing: 0.06em;
+}
+.font-mono {
+  font-family: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
+}
+
+/* ---------- Focus + tap ---------- */
+*:focus-visible {
+  outline: 2px solid rgba(124, 255, 178, 0.7);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (pointer: coarse) {
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+/* ---------- Atmosphere: fog, grain, vignette, flashlight ---------- */
+@keyframes fog-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); opacity: 0.55; }
+  50% { transform: translate3d(6%, -4%, 0) scale(1.25); opacity: 0.75; }
+}
+@keyframes fog-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.15); opacity: 0.5; }
+  50% { transform: translate3d(-7%, 3%, 0) scale(1.3); opacity: 0.7; }
+}
+@keyframes fog-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.4; }
+  50% { transform: translate3d(4%, 5%, 0); opacity: 0.6; }
+}
+.fog-a { animation: fog-drift-a 48s ease-in-out infinite; }
+.fog-b { animation: fog-drift-b 60s ease-in-out infinite; }
+.fog-c { animation: fog-drift-c 54s ease-in-out infinite; }
+
+@media (max-width: 639px) {
+  .fog-c { display: none; }
+}
+
+/* grain via layered radial noise */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+}
+
+.vignette {
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.55) 100%);
+}
+
+.flashlight {
+  background: radial-gradient(
+    380px circle at var(--fx, 50%) var(--fy, 30%),
+    rgba(124, 255, 178, 0.10),
+    transparent 70%
+  );
+}
+
+/* ember particles */
+@keyframes ember-rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(-110vh) translateX(var(--drift, 20px)); opacity: 0; }
+}
+.ember {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(124, 255, 178, 0.7);
+  box-shadow: 0 0 6px rgba(124, 255, 178, 0.6);
+  animation: ember-rise linear infinite;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 639px) {
+  .ember:nth-child(n+7) { display: none; }
+}
+
+/* possessed red vignette pulse */
+@keyframes crimson-pulse {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.4; }
+}
+.crimson-vignette {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(255, 59, 92, 0.35) 100%);
+  animation: crimson-pulse 2.4s ease-in-out infinite;
+}
+
+/* ---------- Ghost ---------- */
+.ghost-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: clamp(140px, 32vw, 240px);
+}
+.ghost-apparition {
+  position: relative;
+  isolation: isolate;
+}
+.ghost-apparition::before {
+  content: '';
+  position: absolute;
+  inset: 14% 18% 20%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(124, 255, 178, 0.11), transparent 68%);
+  filter: blur(20px);
+  transition: background 0.8s ease, opacity 0.8s ease;
+}
+.ghost-wrap[data-mood='restless'] .ghost-apparition::before {
+  background: radial-gradient(ellipse at center, rgba(139, 124, 255, 0.13), transparent 68%);
+}
+.ghost-wrap[data-mood='possessed'] .ghost-apparition::before {
+  background: radial-gradient(ellipse at center, rgba(255, 59, 92, 0.17), transparent 68%);
+}
+.ghost-svg {
+  display: block;
+  width: clamp(108px, 26vw, 180px);
+  height: auto;
+  overflow: visible;
+}
+
+@keyframes ghost-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes ghost-float-sm {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  33% { transform: translateY(-9px) translateX(6px); }
+  66% { transform: translateY(-5px) translateX(-6px); }
+}
+@keyframes ghost-jitter {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-1px, -1px) rotate(-0.6deg); }
+  40% { transform: translate(1px, -1px) rotate(0.6deg); }
+  60% { transform: translate(-1px, 1px) rotate(-0.4deg); }
+  80% { transform: translate(1px, 1px) rotate(0.4deg); }
+}
+.ghost-float-anim { animation: ghost-float 4s ease-in-out infinite; }
+.ghost-float-sm-anim { animation: ghost-float-sm 6s ease-in-out infinite; }
+.ghost-jitter-anim { animation: ghost-jitter 0.25s linear infinite; }
+
+@keyframes mist-pool {
+  0%, 100% { transform: scaleX(1); opacity: 0.5; }
+  50% { transform: scaleX(0.8); opacity: 0.3; }
+}
+.mist-pool { animation: mist-pool 4s ease-in-out infinite; }
+.mist-pool-sm { animation: mist-pool 6s ease-in-out infinite; }
+
+/* eye glow flicker (possessed) */
+@keyframes eye-flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  50% { opacity: 0.4; }
+  52% { opacity: 1; }
+  70% { opacity: 0.7; }
+}
+.eye-flicker { animation: eye-flicker 1.6s ease-in-out infinite; }
+
+@keyframes sparkle-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.sparkle { animation: sparkle-twinkle 2.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+
+@keyframes wisp-spiral {
+  0% { transform: rotate(0deg) translateY(0); opacity: 0.4; }
+  50% { opacity: 0.7; }
+  100% { transform: rotate(360deg) translateY(-6px); opacity: 0.3; }
+}
+.wisp { animation: wisp-spiral 5s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+/* ---------- Title flicker ---------- */
+@keyframes title-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.55; }
+  94% { opacity: 1; }
+}
+.title-flicker { animation: title-flicker 7s linear infinite; }
+
+@keyframes title-flicker-fast {
+  0%, 100% { opacity: 1; }
+  80% { opacity: 1; }
+  82% { opacity: 0.5; }
+  84% { opacity: 1; }
+  90% { opacity: 0.6; }
+  92% { opacity: 1; }
+}
+.title-flicker-fast { animation: title-flicker-fast 3s linear infinite; }
+
+@keyframes candle-flicker {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  45% { opacity: 1; transform: scale(1.08); }
+  50% { opacity: 0.7; transform: scale(0.96); }
+  55% { opacity: 1; transform: scale(1.04); }
+}
+.candle-flicker { animation: candle-flicker 2.2s ease-in-out infinite; transform-origin: bottom center; }
+
+/* ---------- Séance card corner ornaments ---------- */
+.grimoire {
+  position: relative;
+}
+.corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(124, 255, 178, 0.35);
+  pointer-events: none;
+}
+.corner-tl { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 6px; }
+.corner-tr { top: 10px; right: 10px; border-top: 1px solid; border-right: 1px solid; border-top-right-radius: 6px; }
+.corner-bl { bottom: 10px; left: 10px; border-bottom: 1px solid; border-left: 1px solid; border-bottom-left-radius: 6px; }
+.corner-br { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 6px; }
+
+/* ---------- Textarea breathing focus ---------- */
+@keyframes breath {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(124,255,178,0.25), 0 0 22px rgba(124,255,178,0.10) inset; }
+  50% { box-shadow: 0 0 0 1px rgba(124,255,178,0.45), 0 0 32px rgba(124,255,178,0.18) inset; }
+}
+.breathing { animation: breath 2.4s ease-in-out infinite; }
+
+@keyframes border-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124,255,178,0.0); }
+  50% { box-shadow: 0 0 0 3px rgba(124,255,178,0.35); }
+}
+.summoning-pulse { animation: border-pulse 0.9s ease-in-out infinite; }
+
+@keyframes ritual-red-breath {
+  0%, 100% { border-color: rgba(255, 59, 92, 0.3); box-shadow: 0 0 0 1px rgba(255,59,92,0.25), 0 0 22px rgba(255,59,92,0.10) inset; }
+  50% { border-color: rgba(255, 59, 92, 0.78); box-shadow: 0 0 0 3px rgba(255,59,92,0.22), 0 0 38px rgba(255,59,92,0.24) inset; }
+}
+.summoning-red {
+  animation: ritual-red-breath 0.8s ease-in-out infinite !important;
+  caret-color: var(--crimson) !important;
+}
+
+@keyframes summon-button-pulse {
+  0%, 100% { box-shadow: 0 0 18px rgba(255,59,92,0.28), 0 0 0 0 rgba(255,59,92,0); }
+  50% { box-shadow: 0 0 38px rgba(255,59,92,0.62), 0 0 0 5px rgba(255,59,92,0.12); }
+}
+.summon-button-active {
+  background: linear-gradient(100deg, #ff3b5c, #b91c3b) !important;
+  color: #fff1f3 !important;
+  border-color: rgba(255, 150, 164, 0.7) !important;
+  animation: summon-button-pulse 0.8s ease-in-out infinite;
+}
+
+.ritual-active .fog-a {
+  background: radial-gradient(ellipse at center, rgba(255,59,92,0.15), transparent 60%);
+}
+.ritual-active .fog-b {
+  background: radial-gradient(ellipse at center, rgba(157,30,57,0.16), transparent 60%);
+}
+.ritual-active .fog-c {
+  background: radial-gradient(ellipse at center, rgba(255,89,111,0.10), transparent 60%);
+}
+.ritual-active .ember {
+  background: rgba(255, 59, 92, 0.8);
+  box-shadow: 0 0 8px rgba(255, 59, 92, 0.75);
+}
+.summoning-shell .grimoire {
+  border-color: rgba(255, 59, 92, 0.35);
+  box-shadow: 0 0 38px rgba(255, 59, 92, 0.12), 0 24px 60px rgba(0, 0, 0, 0.52);
+  transition: border-color 500ms ease, box-shadow 500ms ease;
+}
+.summoning-shell .grimoire .corner {
+  border-color: rgba(255, 59, 92, 0.55);
+  transition: border-color 500ms ease;
+}
+
+.ritual-status,
+.ritual-rule,
+.ritual-tagline {
+  transition: color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ritual-status {
+  color: rgba(110, 231, 183, 0.45);
+}
+.ritual-rule {
+  background: rgba(110, 231, 183, 0.25);
+}
+.ritual-tagline {
+  color: rgba(167, 243, 208, 0.55);
+}
+.ritual-status-active {
+  color: rgba(255, 157, 171, 0.82);
+  text-shadow: 0 0 18px rgba(255, 59, 92, 0.42);
+  animation: status-breach 1.8s ease-in-out infinite;
+}
+.ritual-status-active .ritual-rule {
+  background: rgba(255, 59, 92, 0.72);
+  box-shadow: 0 0 10px rgba(255, 59, 92, 0.42);
+}
+.ritual-tagline-active {
+  color: rgba(255, 176, 187, 0.68);
+  text-shadow: 0 0 14px rgba(255, 59, 92, 0.3);
+}
+
+@keyframes status-breach {
+  0%, 100% { opacity: 0.72; letter-spacing: 0.28em; }
+  50% { opacity: 1; letter-spacing: 0.34em; }
+}
+
+
+@keyframes curse-dissolve {
+  0% { opacity: 1; filter: blur(0); transform: translateY(0); max-height: 80px; }
+  100% { opacity: 0; filter: blur(6px); transform: translateY(-12px); max-height: 0; padding-block: 0; margin-block: 0; }
+}
+.curse-line-exiting {
+  pointer-events: none;
+  animation: curse-dissolve 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  overflow: hidden;
+}
+.haunting-badge {
+  display: inline-block;
+  margin-left: 8px;
+  margin-top: 2px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: middle;
+  white-space: normal;
+}
+.haunting-new { background: rgba(139, 124, 255, 0.16); color: #c9c2ff; }
+.haunting-warm { background: rgba(245, 158, 11, 0.16); color: #fcd58a; }
+.haunting-old { background: rgba(255, 59, 92, 0.16); color: #ffb1bd; animation: old-haunting-pulse 3.2s ease-in-out infinite; }
+.exorcise-button { border: 1px solid transparent; }
+.exorcise-button:hover { border-color: rgba(255, 150, 164, 0.35); }
+.tally-sparkle { animation: tally-sparkle 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes tally-sparkle {
+  0% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+  55% { opacity: 1; transform: scale(1.25) rotate(12deg); }
+  100% { opacity: 0.75; transform: scale(1) rotate(0); }
+}
+@keyframes old-haunting-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 59, 92, 0); }
+  50% { box-shadow: 0 0 12px rgba(255, 59, 92, 0.2); }
+}
+
+/* ---------- Tombstone reveal ---------- */
+@keyframes tomb-rise {
+  0% { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.tomb-rise { animation: tomb-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* cursed card glow */
+@keyframes cursed-glow {
+  0%, 100% { box-shadow: 0 0 24px rgba(255,59,92,0.10), 0 12px 30px rgba(0,0,0,0.45); }
+  50% { box-shadow: 0 0 36px rgba(255,59,92,0.28), 0 12px 30px rgba(0,0,0,0.45); }
+}
+.cursed-glow { animation: cursed-glow 2.6s ease-in-out infinite; }
+
+/* ---------- Toast ---------- */
+@keyframes toast-in {
+  0% { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.animate-toast-in { animation: toast-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* ---------- Spinner ---------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin { animation: spin 0.8s linear infinite; }
+
+/* ---------- Tombstone scrollbar (themed, thin) ---------- */
+.tomb-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 255, 178, 0.35) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.tomb-scroll::-webkit-scrollbar { width: 6px; }
+.tomb-scroll::-webkit-scrollbar-track { background: transparent; }
+.tomb-scroll::-webkit-scrollbar-thumb {
+  background: var(--thumb, rgba(124,255,178,0.35));
+  border-radius: 6px;
+}
+
+/* ---------- Short landscape phones ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .ghost-svg { width: clamp(72px, 18vw, 108px) !important; }
+  .app-header { margin-bottom: clamp(8px, 2vh, 16px) !important; }
+  .app-title { margin-top: clamp(4px, 1.5vh, 10px) !important; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fog-a, .fog-b, .fog-c,
+  .ember,
+  .ghost-float-anim, .ghost-float-sm-anim, .ghost-jitter-anim,
+  .mist-pool, .mist-pool-sm,
+  .eye-flicker, .sparkle, .wisp,
+  .title-flicker, .title-flicker-fast, .candle-flicker, .ritual-status-active,
+  .breathing, .summoning-pulse, .summoning-red, .summon-button-active, .tomb-rise, .cursed-glow,
+  .curse-line-exiting, .tally-sparkle, .old-haunting-pulse,
+  .animate-toast-in, .spin, .crimson-vignette {
+    animation: none !important;
+  }
+}
